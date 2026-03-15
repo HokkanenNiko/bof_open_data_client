@@ -1,0 +1,83 @@
+@model HomeViewModel
+
+<h2>Query Parameters</h2>
+
+<form method="post" class="form-section">
+    <label>Start date:
+        <input type="date" name="StartDate" value="@Model.StartDate.ToString("yyyy-MM-dd")" />
+    </label>
+    <label>End date:
+        <input type="date" name="EndDate" value="@Model.EndDate.ToString("yyyy-MM-dd")" />
+    </label>
+    <label>Currency:
+        <select name="SelectedCurrency">
+            @foreach (var c in Model.Currencies)
+            {
+                <option value="@c.Code" selected="@(c.Code == Model.SelectedCurrency)">@c.Code - @c.Name</option>
+            }
+        </select>
+    </label>
+    <button type="submit">Fetch data</button>
+</form>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <p class="error">@Model.ErrorMessage</p>
+}
+
+@if (Model.BanknoteData.Any())
+{
+    <h2>Euro Banknote Issuance</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Denomination</th>
+                <th>Period</th>
+                <th>Number of bills</th>
+                <th>Value (EUR)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Group by denomination and period, then find the pieces and value observations for each group -->
+            @foreach (var group in Model.BanknoteData
+                .GroupBy(b => new { b.Denomination, b.Period })
+                .OrderBy(g => g.Key.Period).ThenBy(g => g.Key.Denomination))
+            {
+                var pieces = group.FirstOrDefault(x => x.Unit == "Pieces");
+                var value = group.FirstOrDefault(x => x.Unit == "Value (EUR)");
+                <tr>
+                    <td>@group.Key.Denomination</td>
+                    <td>@group.Key.Period</td>
+                    <td>@pieces?.Value?.ToString("N0")</td>
+                    <td>@value?.Value?.ToString("N0")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@if (Model.ExchangeRateData.Any())
+{
+    <h2>Exchange Rates - @Model.SelectedCurrency</h2>
+    @foreach (var info in Model.ExchangeRateData)
+    {
+        <h3>@info.Currency - @info.CurrencyNameEn</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Rate</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var rate in info.Rates)
+                {
+                    <tr>
+                        <td>@rate.Date</td>
+                        <td>@rate.Value</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}

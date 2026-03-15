@@ -1,0 +1,18 @@
+services:
+  bofapi:
+    build:
+      context: ./src/BofApi
+      dockerfile: Dockerfile
+    ports:
+      - "5100:5100"
+
+  boffront:
+    build:
+      context: ./src/BofFront
+      dockerfile: Dockerfile
+    ports:
+      - "5200:8080"
+    environment:
+      - ApiBaseUrl=http://bofapi:5100
+    depends_on:
+      - bofapi

@@ -1,0 +1,276 @@
+openapi: 3.0.1
+info:
+  title: Timeseries API
+  description: Latest version of timeseries data.
+  version: v4
+servers:
+  - url: https://api.boffsaopendata.fi/v4
+paths:
+  /datasets:
+    get:
+      tags:
+        - Datasets
+      summary: Datasets
+      operationId: get-api-v4-datasets
+      responses:
+        '200':
+          description: Success
+  '/observations/{dataset}':
+    get:
+      tags:
+        - Observations
+      summary: Observations
+      operationId: get-api-v4-observations-dataset
+      parameters:
+        - name: dataset
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: seriesName
+          in: query
+          schema:
+            type: string
+        - name: startPeriod
+          in: query
+          description: Format - date-time (as date-time in RFC3339).
+          schema:
+            type: string
+        - name: endPeriod
+          in: query
+          description: Format - date-time (as date-time in RFC3339).
+          schema:
+            type: string
+        - name: pageNumber
+          in: query
+          description: Format - int32.
+          schema:
+            type: integer
+            default: 1
+        - name: pageSize
+          in: query
+          description: Format - int32.
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Success
+  '/series/{dataset}':
+    get:
+      tags:
+        - Series
+      summary: Series
+      operationId: get-api-v4-series-dataset
+      parameters:
+        - name: dataset
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: seriesName
+          in: query
+          schema:
+            type: string
+        - name: pageNumber
+          in: query
+          description: Format - int32.
+          schema:
+            type: integer
+            default: 1
+        - name: pageSize
+          in: query
+          description: Format - int32.
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Success
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/SeriesResultPagedList'
+              examples:
+                default:
+                  value: 
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SeriesResultPagedList'
+              example:
+                currentPage: 0
+                totalPages: 0
+                pageSize: 0
+                totalCount: 0
+                items:
+                  - dataset: string
+                    name: string
+                    title: string
+                    dimensions:
+                      - name: string
+                        position: 0
+                        value: string
+                        descriptions:
+                          - lang: string
+                            description: string
+                    metadatas:
+                      - name: string
+                        value: string
+                        descriptions:
+                          - lang: string
+                            description: string
+                        values:
+                          - lang: string
+                            value: string
+            text/json:
+              schema:
+                $ref: '#/components/schemas/SeriesResultPagedList'
+              example:
+                currentPage: 0
+                totalPages: 0
+                pageSize: 0
+                totalCount: 0
+                items:
+                  - dataset: string
+                    name: string
+                    title: string
+                    dimensions:
+                      - name: string
+                        position: 0
+                        value: string
+                        descriptions:
+                          - lang: string
+                            description: string
+                    metadatas:
+                      - name: string
+                        value: string
+                        descriptions:
+                          - lang: string
+                            description: string
+                        values:
+                          - lang: string
+                            value: string
+  '/structures/{dataset}':
+    get:
+      tags:
+        - Structures
+      summary: Structures
+      operationId: get-api-v4-structures-dataset
+      parameters:
+        - name: dataset
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+components:
+  schemas:
+    DescriptionItem:
+      type: object
+      properties:
+        lang:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+      additionalProperties: false
+    Dimension:
+      type: object
+      properties:
+        name:
+          type: string
+          nullable: true
+        position:
+          type: integer
+          format: int32
+        value:
+          type: string
+          nullable: true
+        descriptions:
+          type: array
+          items:
+            $ref: '#/components/schemas/DescriptionItem'
+          nullable: true
+      additionalProperties: false
+    MetadataValue:
+      type: object
+      properties:
+        lang:
+          type: string
+          nullable: true
+        value:
+          type: string
+          nullable: true
+      additionalProperties: false
+    Metadata:
+      type: object
+      properties:
+        name:
+          type: string
+          nullable: true
+        value:
+          type: string
+          nullable: true
+        descriptions:
+          type: array
+          items:
+            $ref: '#/components/schemas/DescriptionItem'
+          nullable: true
+        values:
+          type: array
+          items:
+            $ref: '#/components/schemas/MetadataValue'
+          nullable: true
+      additionalProperties: false
+    SeriesResult:
+      type: object
+      properties:
+        dataset:
+          type: string
+          nullable: true
+        name:
+          type: string
+          nullable: true
+        title:
+          type: string
+          nullable: true
+        dimensions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Dimension'
+          nullable: true
+        metadatas:
+          type: array
+          items:
+            $ref: '#/components/schemas/Metadata'
+          nullable: true
+      additionalProperties: false
+    SeriesResultPagedList:
+      type: object
+      properties:
+        currentPage:
+          type: integer
+          format: int32
+          readOnly: true
+        totalPages:
+          type: integer
+          format: int32
+          readOnly: true
+        pageSize:
+          type: integer
+          format: int32
+          readOnly: true
+        totalCount:
+          type: integer
+          format: int32
+          readOnly: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SeriesResult'
+          nullable: true
+          readOnly: true
+      additionalProperties: false
